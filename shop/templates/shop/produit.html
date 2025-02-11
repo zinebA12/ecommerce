@@ -1,0 +1,340 @@
+{% extends "shop/base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12 d-flex justify-content-end">
+        <form method="GET" class="card card-sm bg-black">
+            <div class="card-body row no-gutters align-items-center">
+                <div class="col">
+                <input type="search" name="item-name" class="form-control form-control-borderless">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success">Recherche</button>
+
+                </div>
+            </div>
+           
+        </form>
+    </div>
+</div>
+<!-- Produit Card -->
+<div class="shell">
+    <div class="container">
+      <div class="row">
+        {% for produit in  produit_objet %}
+        <div class="col-md-3">
+          <div class="wsk-cp-product">
+            <div class="wsk-cp-img">
+              <img src="{{produit.image}}" alt="Product" class="img-responsive" />
+            </div>
+            <div class="wsk-cp-text">
+              <div class="category">
+                <span><a href="{{produit.id}}" 
+                style="text-decoration: none;
+                color: white;">Voire</a></span>
+              </div>
+              <div class="title-product" id="{{produit.id}}" style="font-weight: bold;font-size: 20px;">
+                {{produit.titre}}
+              </div>
+              <div class="description-prod">
+                <p>{{produit.categorie}}</p>
+              </div>
+              <div class="card-footer">
+                <div class="wcf-left"><span class="price" id="prix{{ produit.id }}">{{produit.prix}}DH</span></div>
+                <div class="wcf-right"><button id="{{produit.id}}" class="btn btn-secondary ted">Ajouter</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      
+    </div>
+  </div>
+<div class="row mt-3">
+    <div class="col-md-3 offset-md-4">
+        <ul class="pagination">
+            {% if  produit_objet.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{produit_objet.previous_page_number}}">Precedent</a>
+            </li>
+            {% endif %}
+            <li class="page-item active ">
+                <a class="page-link" href="?page={{produit_objet.number }}">{{produit_objet.number }}</a>
+
+            </li>
+            {% if  produit_objet.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{produit_objet.next_page_number}}">Suivant</a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+    <script type="text/javascript">
+        console.log('juste pour tester');
+        if(localStorage.getItem('panier')==null){
+            var panier = {};
+        }else{
+            panier = JSON.parse(localStorage.getItem('panier'));
+        }
+        $(document).on('click', '.ted', function (){
+            console.log('ajouter');
+            var item_id = this.id.toString();
+            console.log(item_id);
+            if(panier[item_id]!=undefined){
+                quantite = panier[item_id][0]+1;
+                panier[item_id][0] = quantite;
+                panier[item_id][2] += parseFloat(document.getElementById("prix"+item_id).innerHTML)
+            }else{
+                quantite = 1;
+                prix = parseFloat(document.getElementById("prix"+item_id).innerHTML)
+                nom = document.getElementById(item_id).innerHTML;
+                panier[item_id] = [quantite,nom, prix];
+                
+            }
+            console.log(panier);
+            localStorage.setItem('panier', JSON.stringify(panier));
+            document.getElementById("panier").innerHTML ="Panier("+ Object.keys(panier).length+")";
+            
+        });
+        
+
+     function AfficherList(panier) {
+    var panierElement = document.getElementById('panier');
+    var panierString = "<h5>Voici votre liste</h5>";
+    var index = 1;
+
+    for (var x in panier) {
+        var itemElement = document.getElementById(x);
+        if (itemElement) {
+            panierString += index + ". " + itemElement.innerHTML + " - Qte: " + panier[x][0] + "<br>";
+            index++;
+        }
+    }
+
+    // Vérifier si le popover existe déjà
+    var popoverInstance = bootstrap.Popover.getInstance(panierElement);
+    if (popoverInstance) {
+        popoverInstance.dispose(); // Supprimer l'ancien popover
+    }
+    panierString += "<a href='/checkout' class='btn btn-info'>Checkout</a>" 
+    // Mettre à jour l'attribut pour le nouveau contenu
+    panierElement.setAttribute("data-bs-toggle", "popover");
+    panierElement.setAttribute("data-bs-html", "true");
+    panierElement.setAttribute("data-bs-content", panierString);
+
+    // Réinitialiser un nouveau popover
+    var newPopover = new bootstrap.Popover(panierElement, {
+        html: true,
+        sanitize: false,
+    });
+
+}
+
+AfficherList(panier)
+    </script>
+{% endblock %}
+{% block style %}
+<style>
+    body{
+  font-family: 'Muli', sans-serif;
+  background-color: #fcfbfb;}
+.shell{
+  padding:80px 0;
+}
+.wsk-cp-product{
+  background:#fff;
+  padding:15px;
+  border-radius:6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  position:relative;
+  margin:20px auto;
+}
+.wsk-cp-img{
+  position:absolute;
+  top:5px;
+  left:50%;
+  transform:translate(-50%);
+  -webkit-transform:translate(-50%);
+  -ms-transform:translate(-50%);
+  -moz-transform:translate(-50%);
+  -o-transform:translate(-50%);
+  -khtml-transform:translate(-50%);
+  width: 100%;
+  padding: 15px;
+  transition: all 0.2s ease-in-out;
+}
+.wsk-cp-img img{
+  width:100%;
+  transition: all 0.2s ease-in-out;
+  border-radius:6px;
+}
+.wsk-cp-product:hover .wsk-cp-img{
+  top:-40px;
+}
+.wsk-cp-product:hover .wsk-cp-img img{
+  box-shadow: 0 19px 38px rgba(0,0,0,0.30), 0 15px 12px rgba(0,0,0,0.22);
+}
+.wsk-cp-text{
+  padding-top:150%;
+}
+.wsk-cp-text .category{
+  text-align:center;
+  font-size:12px;
+  font-weight:bold;
+  padding:5px;
+  margin-bottom:45px;
+  position:relative;
+  transition: all 0.2s ease-in-out;
+}
+.wsk-cp-text .category > *{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform: translate(-50%,-50%);
+  -webkit-transform: translate(-50%,-50%);
+  -moz-transform: translate(-50%,-50%);
+  -ms-transform: translate(-50%,-50%);
+  -o-transform: translate(-50%,-50%);
+  -khtml-transform: translate(-50%,-50%);
+    
+}
+.wsk-cp-text .category > span{
+  padding: 12px 30px;
+  border: 1px solid #313131;
+  background:#212121;
+  color:#fff;
+  box-shadow: 0 19px 38px rgba(0,0,0,0.30), 0 15px 12px rgba(0,0,0,0.22);
+  border-radius:27px;
+  transition: all 0.05s ease-in-out;
+  
+}
+.wsk-cp-product:hover .wsk-cp-text .category > span{
+  border-color:#ddd;
+  box-shadow: none;
+  padding: 11px 28px;
+}
+.wsk-cp-product:hover .wsk-cp-text .category{
+  margin-top: 0px;
+}
+.wsk-cp-text .title-product{
+  text-align:center;
+}
+.wsk-cp-text .title-product h3{
+  font-size:20px;
+  font-weight:bold;
+  margin:15px auto;
+  overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  width:100%;
+}
+.wsk-cp-text .description-prod p{
+  margin:0;
+}
+/* Truncate */
+.wsk-cp-text .description-prod {
+  text-align:center;
+  width: 100%;
+  height:62px;
+  overflow: hidden;
+    display: -webkit-box;
+    /* -webkit-line-clamp: 3; */
+    -webkit-box-orient: vertical;
+  margin-bottom:15px;
+}
+.card-footer{
+  padding: 25px 0 5px;
+  border-top: 1px solid #ddd;
+}
+.card-footer:after, .card-footer:before{
+  content:'';
+  display:table;
+}
+.card-footer:after{
+  clear:both;
+}
+
+.card-footer .wcf-left{
+  float:left;
+  
+}
+
+.card-footer .wcf-right{
+  float:right;
+}
+
+.price{
+  font-size:18px;
+  font-weight:bold;
+}
+
+a.buy-btn{
+  display:block;
+  color:#212121;
+  text-align:center;
+  font-size: 18px;
+  width:35px;
+  height:35px;
+  line-height:35px;
+  border-radius:50%;
+  border:1px solid #212121;
+  transition: all 0.2s ease-in-out;
+}
+a.buy-btn:hover , a.buy-btn:active, a.buy-btn:focus{
+  border-color: #FF9800;
+  background: #FF9800;
+  color: #fff;
+  text-decoration:none;
+}
+.wsk-btn{
+  display:inline-block;
+  color:#212121;
+  text-align:center;
+  font-size: 18px;
+  transition: all 0.2s ease-in-out;
+  border-color: #FF9800;
+  background: #FF9800;
+  padding:12px 30px;
+  border-radius:27px;
+  margin: 0 5px;
+}
+.wsk-btn:hover, .wsk-btn:focus, .wsk-btn:active{
+  text-decoration:none;
+  color:#fff;
+}  
+.red{
+  color:#F44336;
+  font-size:22px;
+  display:inline-block;
+  margin: 0 5px;
+}
+@media screen and (max-width: 991px) {
+  .wsk-cp-product{
+    margin:40px auto;
+  }
+  .wsk-cp-product .wsk-cp-img{
+  top:-40px;
+}
+.wsk-cp-product .wsk-cp-img img{
+  box-shadow: 0 19px 38px rgba(0,0,0,0.30), 0 15px 12px rgba(0,0,0,0.22);
+}
+  .wsk-cp-product .wsk-cp-text .category > span{
+  border-color:#ddd;
+  box-shadow: none;
+  padding: 11px 28px;
+}
+.wsk-cp-product .wsk-cp-text .category{
+  margin-top: 0px;
+}
+a.buy-btn{
+  border-color: #FF9800;
+  background: #FF9800;
+  color: #fff;
+}
+}
+</style>
+{% endblock %}

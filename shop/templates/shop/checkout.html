@@ -1,0 +1,105 @@
+{% extends "shop/base.html" %}
+{% block content %}
+<div class="row" >
+    <div class ="col-md-12">
+        <ul class="list-group" id="item-list">
+            <h3 class="text-center">Voici votre liste</h3>
+               
+          </ul>
+    </div>
+</div>
+<!------------------Formulaire------------>
+<div class="row card" style="margin-top: 50px;background-color: rgb(250, 251, 251);" >
+    <div class="col-md-12">
+      <h4 class="text-center pt-5 pb-5"> passer La commande</h4>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" id="items" name = 'items'>
+            <div class="form-row d-flex justify-content-between">
+              <div class="form-group col-md-6">
+                <label for="nom">Nom</label>
+                <input type="text" class="form-control" id="nom" name="nom" placeholder="Nom">
+              </div>
+              <div class="form-group col-md-6">
+                <label for="email">Email</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="Email">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="adresse">Address</label>
+              <input type="text" name="adresse" class="form-control" id="adresse" placeholder="1234 Main St">
+            </div>
+            <div class="form-row d-flex justify-content-between">
+              <div class="form-group col-md-6">
+                <label for="ville">Ville</label>
+                <input type="text" name="ville" class="form-control" id="ville">
+              </div>
+              <div class="form-group col-md-4">
+                <label for="inputState">Pays</label>
+                <select id="pays" name="pays" class="form-control">
+                  <option selected>Maroc</option>
+                  <option>Tunisi</option>
+                  <option>Algérien</option>
+                </select>
+              </div>
+              <div class="form-group col-md-2">
+                <label for="zipcode">Code postal</label>
+                <input type="text" name="zipcode" class="form-control" id="zipcode">
+              </div>
+              
+            </div>
+            <div class="form-group d-flex justify-content-end">
+                <div class="form-group col-md-2 ">
+                    <label for="zipcode">Somme Totale à payer</label>
+                    <input type="readonly" name="total" class="form-control bg-dark text-warning" id="total">
+                  </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Commander</button>
+          </form>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+    <script type="text/javascript">
+        if(localStorage.getItem('panier')==null){
+            var panier = {};
+        }else{
+            panier = JSON.parse(localStorage.getItem('panier'));
+        }
+        var total = 0;
+        var nombre = 0;
+        for(item in panier){
+            let nom = panier[item][1];
+            let quantite = panier[item][0];
+            let prix = panier[item][2];
+            nombre +=quantite;
+            total += prix;
+            let itemString = `<li class="list-group-item d-flex justify-content-between align-items-center">
+              <span class=" col-md-4"> ${nom} </span>
+              <div class="col-md-4 text-center">
+              <span class="badge bg-secondary badge-pill ">QTE ${quantite} </span></div>
+              <div class="col-md-4 text-center">
+              <span class="badge bg-primary badge-pill col-md-4">${prix} DH</span></div>
+            </li>`
+            $('#item-list').append(itemString);
+
+        }
+        let itemNombre = `<li class="list-group-item d-flex justify-content-between align-items-center ">
+              <b class=" col-md-4">Total </b>
+              <div class="col-md-4 text-center">
+              <span class="badge bg-primary badge-pill">TQTE ${nombre} </span></div>
+              <div class="col-md-4 text-center">
+              <span class="badge bg-success badge-pill"> ${total} DH</span></div>
+            </li>`
+            $('#item-list').append(itemNombre);
+            $('#total').val(total+"DH")
+        $('#items').val(JSON.stringify(panier));
+    </script>
+{% endblock %}
+{% block style %}
+<style>
+  body{
+    font-size: 20px;
+  }
+</style>
+{% endblock %}

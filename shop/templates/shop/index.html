@@ -1,0 +1,76 @@
+{% extends "shop/base.html" %}
+{% block content %}
+
+<div class="carousel">
+    <div class="liste">
+        {% for produit in produit_objet %}
+        <div class="itemh">
+            <img src="{{ produit.image }}" alt="{{ produit.titre }}">
+            <div class="introduce">
+                <div class="title">{{ produit.titre }}</div>
+                <div class="topic">{{ produit.categorie }}</div>
+                <div class="des">
+                    {{ produit.description }}
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="arrows">
+        <button id="prev"><</button>
+        <button id="next">></button>
+        <button id="back">See All &#8599</button>
+    </div>
+</div>        
+        
+{% endblock %}
+{% load static %}
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% endblock %}
+
+{% block js %}
+
+<script type="text/javascript">
+    
+    let nextButton = document.getElementById('next');
+let prevButton = document.getElementById('prev');
+let carousel = document.querySelector('.carousel');
+let listHTML = document.querySelector('.carousel .liste');
+let backButton = document.getElementById('back');
+
+nextButton.onclick = function(){
+    showSlider('next');
+}
+prevButton.onclick = function(){
+    showSlider('prev');
+}
+let unAcceppClick;
+const showSlider = (type) => {
+    nextButton.style.pointerEvents = 'none';
+    prevButton.style.pointerEvents = 'none';
+
+    carousel.classList.remove('next', 'prev');
+    let items = document.querySelectorAll('.carousel .liste .itemh');
+    if(type === 'next'){
+        listHTML.appendChild(items[0]);
+        carousel.classList.add('next');
+    }else{
+        listHTML.prepend(items[items.length - 1]);
+        carousel.classList.add('prev');
+    }
+    clearTimeout(unAcceppClick);
+    unAcceppClick = setTimeout(()=>{
+        nextButton.style.pointerEvents = 'auto';
+        prevButton.style.pointerEvents = 'auto';
+    }, 2000)
+}
+
+backButton.onclick = function(){
+    carousel.classList.remove('showDetail');
+}
+  </script>
+
+{% endblock %}
